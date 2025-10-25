@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simon Dice Batería Gatuna</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Gatos -->
+  <img src="Mesa de trabajo 1@4x.png" alt="Animal izquierdo" class="cat left" width="300" height="200">
+  <img src="172 sin título_20251024220539.png" alt="Animal derecho" class="cat right" width="300" height="200">
+
+  <div class="game-container">
+    <h1>🎵 Simon Dice: MeloRui! 🎶</h1>
+    <p>Repite la secuencia correctamente hasta llegar al nivel 10 para ganar 🥁</p>
+
+    <div class="drum-pad">
+      <div class="circle" id="kick" style="color: #ea605d;"></div>
+      <div class="circle" id="snare" style="color: #4cafba;"></div>
+      <div class="circle" id="hihat" style="color: #f4cc21;"></div>
+      <div class="circle" id="tom" style="color: #c3f08f;"></div>
+    </div>
+
+    <button id="start-btn">Comenzar</button>
+    <div id="level">Nivel: 0</div>
+  </div>
+
+  <div id="win-message">
+    <h2>🎉 ¡Felicidades, ganaste! 🎉</h2>
+    <p>Los gatos aprueban tu ritmo 🐱🥁</p>
+  </div>
+
+  <script>
+    const pads = ["kick", "snare", "hihat", "tom"];
+    const MAX_LEVEL = 10;
+
+    const sounds = {
+      kick: new Audio("112157__jobro__joke-drum-fill-02.wav"),
+      snare: new Audio("384681__mathan24__drum-r-9.wav"),
+      hihat: new Audio("576666__maciaac__ride-kick-drum-sample-with-sennheiser-e945.wav"),
+      tom: new Audio("144415__pjcohen__phatlofidrumkitmidtom.wav")
+    };
+
+    let sequence = [];
+    let userSequence = [];
+    let level = 0;
+    let canClick = false;
+
+    const playSound = id => {
+      const pad = document.getElementById(id);
+      pad.classList.add("active");
+      const sound = sounds[id];
+      sound.currentTime = 0;
+      sound.play();
+      setTimeout(() => pad.classList.remove("active"), 300);
+    };
+
+    const nextRound = () => {
+      canClick = false;
+      userSequence = [];
+      level++;
+      document.getElementById("level").textContent = `Nivel: ${level}`;
+
+      if (level > MAX_LEVEL) {
+        showWinMessage();
+        return;
+      }
+
+      const next = pads[Math.floor(Math.random() * pads.length)];
+      sequence.push(next);
+      playSequence();
+    };
+
+    const playSequence = () => {
+      let delay = 0;
+      sequence.forEach(id => {
+        setTimeout(() => playSound(id), delay);
+        delay += 600 + Math.random() * 200;
+      });
+      setTimeout(() => (canClick = true), delay);
+    };
+
+    document.querySelectorAll(".circle").forEach(circle => {
+      circle.addEventListener("click", e => {
+        if (!canClick) return;
+        const id = e.target.id;
+        playSound(id);
+        userSequence.push(id);
+        checkSequence();
+      });
+    });
+
+    const checkSequence = () => {
+      const i = userSequence.length - 1;
+      if (userSequence[i] !== sequence[i]) {
+        alert(`❌ Fallaste en el nivel ${level}. Intenta otra vez.`);
+        resetGame();
+        return;
+      }
+      if (userSequence.length === sequence.length) {
+        setTimeout(nextRound, 800);
+      }
+    };
+
+    const resetGame = () => {
+      sequence = [];
+      userSequence = [];
+      level = 0;
+      canClick = false;
+      document.getElementById("level").textContent = `Nivel: 0`;
+      document.body.classList.remove("flash");
+      document.getElementById("win-message").style.display = "none";
+    };
+
+    const showWinMessage = () => {
+      document.body.classList.add("flash");
+      document.getElementById("win-message").style.display = "flex";
+      setTimeout(() => document.body.classList.remove("flash"), 5000);
+    };
+
+    document.getElementById("start-btn").addEventListener("click", () => {
+      resetGame();
+      sequence = [pads[Math.floor(Math.random() * pads.length)]];
+      level = 1;
+      document.getElementById("level").textContent = `Nivel: ${level}`;
+      playSequence();
+    });
+  </script>
+
+</body>
+</html>
